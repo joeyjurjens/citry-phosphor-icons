@@ -52,7 +52,7 @@ def library(
             "name": name,
             "Kwargs": type(
                 "Kwargs",
-                (),
+                (base.Kwargs,),
                 {
                     "__annotations__": {"weight": str, "style": str},
                     "weight": weight,

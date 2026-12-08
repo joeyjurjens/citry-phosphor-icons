@@ -31,3 +31,13 @@ def test_unshipped_icon_raises_with_suggestions(name, weight, style, icon):
     with pytest.raises(FileNotFoundError) as excinfo:
         icon(name=name, weight=weight, style=style)
     assert name in str(excinfo.value)
+
+
+def test_a_title_names_the_icon(icon):
+    output = icon(name="house", title="Home & garden")
+
+    assert "<title>Home &amp; garden</title>" in output
+
+
+def test_an_icon_without_a_title_has_none(icon):
+    assert "<title>" not in icon(name="house")

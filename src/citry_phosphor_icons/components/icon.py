@@ -1,6 +1,7 @@
+from html import escape
 from typing import Any
 
-from citry import LibraryComponent, Markup, merge_attrs
+from citry import LibraryComponent, Markup, format_attrs, merge_attrs
 from py_phosphor_icons import (
     DEFAULT_STYLE,
     DEFAULT_WEIGHT,
@@ -40,6 +41,7 @@ class Icon(LibraryComponent):
         size: str | int | None = None
         color: str | None = None
         mirrored: bool = False
+        title: str | None = None
         attrs: dict[str, Any] | None = None
 
     def get_attrs(self, kwargs: "Icon.Kwargs") -> dict[str, Any]:
@@ -72,17 +74,18 @@ class Icon(LibraryComponent):
         # impersonates `str`; pathlib on 3.12+ rejects it. Leave it here.
         weight, style = str(kwargs.weight), str(kwargs.style)
         validate(weight, style)
-        data = {
-            "svg_inner": get_svg_inner(str(kwargs.name), weight, style),
-            "attrs": merge_attrs(kwargs.attrs or {}, self.get_attrs(kwargs)),
-            "default_attrs": self.get_default_attrs(weight, style),
+        svg_inner = get_svg_inner(str(kwargs.name), weight, style)
+        attrs = merge_attrs(kwargs.attrs or {}, self.get_attrs(kwargs))
+        default_attrs = self.get_default_attrs(weight, style)
+        svg_attrs = merge_attrs((attrs or {}), (default_attrs or {}))
+        title = f"<title>{escape(kwargs.title)}</title>" if kwargs.title else ""
+        # The whole element is one value: Vue inserts markup inside an <svg>
+        # with the HTML parser, which an interactive component refuses.
+        return {
+            "attrs": attrs,
+            "default_attrs": default_attrs,
+            "svg_attrs": svg_attrs,
+            "svg": Markup(f"<svg {format_attrs(svg_attrs)}>{title}{svg_inner}</svg>"),
         }
-        data["svg_attrs"] = merge_attrs((data["attrs"] or {}), (data["default_attrs"] or {}))
-        data["Markup"] = Markup
-        return data
 
-    template = """
-        <svg c-bind="svg_attrs">
-        <c-slot name="title"></c-slot>{{ Markup(svg_inner) }}
-        </svg>
-    """
+    template = """{{ svg }}"""
