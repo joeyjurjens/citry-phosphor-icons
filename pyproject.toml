@@ -1,12 +1,12 @@
 [project]
 name = "citry-phosphor-icons"
-version = "0.2.0"
+version = "0.3.0"
 description = "Phosphor Icons as citry components"
 readme = "README.md"
 authors = [
     { name = "Joey Jurjens", email = "joeyjurjens@gmail.com" }
 ]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 classifiers = [
@@ -16,7 +16,7 @@ classifiers = [
 ]
 keywords = ["citry", "components", "phosphor", "icons"]
 dependencies = [
-    "citry>=0.5.0",
+    "citry>=1.0.0,<2",
     "py-phosphor-icons>=0.1.0",
 ]
 
